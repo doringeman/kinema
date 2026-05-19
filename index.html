@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tipuri de Mișcare — Fizică Liceu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── Header ── -->
+    <header id="site-header">
+      <button id="btn-header-back" class="hidden">← Hartă</button>
+      <div id="header-center">
+        <h1>Tipuri de Mișcare</h1>
+        <span class="subtitle">Fizică</span>
+      </div>
+      <div id="header-right"></div>
+    </header>
+
+    <!-- ── Hub & Spoke map ── -->
+    <div id="map-view">
+      <svg id="concept-map" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet"></svg>
+      <!-- Thumbnail strips are appended here by map.js -->
+      <div id="thumb-container"></div>
+    </div>
+
+    <!-- ── Card overlay (panel view) ── -->
+    <div id="card-overlay" class="hidden">
+      <div id="card-backdrop"></div>
+      <div id="card-shell">
+        <div id="card-header">
+          <span id="card-title"></span>
+          <div id="card-header-btns">
+            <button id="btn-fullscreen" title="Prezintă tot pe ecran">⛶ Tot</button>
+            <button id="btn-close-card" title="Înapoi la hartă · esc">✕ <kbd>esc</kbd></button>
+          </div>
+        </div>
+        <div id="card-body">
+          <!-- Flip wrapper -->
+          <div id="card-flipper">
+            <div id="card-face" class="card-face"></div>
+          </div>
+        </div>
+        <!-- Face thumbnails inside the card -->
+        <div id="card-thumbs"></div>
+      </div>
+    </div>
+
+    <!-- ── Full-screen view ── -->
+    <div id="fs-view" class="hidden">
+      <div id="fs-header">
+        <button id="btn-fs-back">← Hartă <kbd>esc</kbd></button>
+        <h2 id="fs-title"></h2>
+      </div>
+      <div id="fs-grid"></div>
+    </div>
+
+  </div>
+
+  <!-- Scripts — load order matters: utils → animations → motions → ui -->
+  <script src="js/utils.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/motions/uniform.js"></script>
+  <script src="js/motions/accelerated.js"></script>
+  <script src="js/motions/circular.js"></script>
+  <script src="js/motions/oscillatory.js"></script>
+  <script src="js/motions/rotation.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+/* ─── Reset & Variables ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0d1117;
+  --surface:    #161b22;
+  --card:       #1c2333;
+  --border:     #30363d;
+  --text:       #e6edf3;
+  --muted:      #8b949e;
+  --central:    #58a6ff;
+  --font:       'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius:     12px;
+  --ease:       cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* One accent colour per motion type */
+  --c-uniform:     #79c0ff;
+  --c-accelerated: #ffa657;
+  --c-circular:    #56d364;
+  --c-oscillatory: #d2a8ff;
+  --c-rotation:    #f78166;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  display: flex;
+  flex-direction: column;
+}
+
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ─── Header ────────────────────────────────────────────────────── */
+#site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  gap: 1rem;
+  z-index: 10;
+}
+
+#header-center { text-align: center; }
+
+#site-header h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--central);
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+#btn-header-back {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: background 0.18s;
+}
+#btn-header-back:hover { background: var(--card); }
+#header-right { min-width: 100px; }
+
+/* ─── Map view ──────────────────────────────────────────────────── */
+#map-view {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#concept-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* SVG elements */
+.spoke { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: 0.55; }
+
+.node-group { cursor: pointer; }
+
+.node-bg {
+  fill: var(--card);
+  stroke-width: 2;
+  transition: r 0.25s var(--ease);
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+}
+
+.node-group:hover .node-bg {
+  filter: drop-shadow(0 0 18px var(--node-color, var(--central)));
+}
+
+.node-icon {
+  font-size: 22px;
+  dominant-baseline: central;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.node-label {
+  fill: var(--text);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  letter-spacing: 0.01em;
+}
+
+.center-bg {
+  fill: var(--surface);
+  stroke: var(--central);
+  stroke-width: 2;
+}
+.center-label {
+  fill: var(--central);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ─── Thumbnail strip ───────────────────────────────────────────── */
+.thumb-strip {
+  position: fixed;
+  display: flex;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 7px 9px;
+  transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: all;
+  opacity: 0;
+  transition: opacity 0.18s, transform 0.18s;
+  transform-origin: top center;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+.thumb-strip.visible {
+  opacity: 1;
+}
+
+.thumb-btn {
+  width: 46px;
+  height: 46px;
+  border: 2px solid transparent;
+  background: var(--surface);
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.15s, border-color 0.15s;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.thumb-btn span.tb-label {
+  font-size: 8px;
+  color: var(--muted);
+  font-family: var(--font);
+  letter-spacing: 0.03em;
+}
+
+.thumb-btn:hover {
+  background: var(--bg);
+  transform: scale(1.12);
+}
+
+.thumb-btn.active {
+  border-color: var(--active-color, var(--central));
+}
+
+/* ─── Card overlay ──────────────────────────────────────────────── */
+#card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+#card-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+#card-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 17, 23, 0.82);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+#card-shell {
+  position: relative;
+  width: min(600px, 94vw);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+#card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+#card-header-btns {
+  display: flex;
+  gap: 8px;
+}
+
+#card-header-btns button {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+#card-header-btns button:hover { background: var(--surface); }
+#btn-fullscreen { border-color: var(--central) !important; color: var(--central) !important; }
+
+#card-body {
+  height: 300px;   /* fixed — keeps thumb strip always at same position */
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Flip animation */
+#card-flipper {
+  width: 100%;
+  height: 100%;
+  perspective: 1000px;
+}
+
+.card-face {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px 22px;
+  backface-visibility: hidden;
+}
+
+
+/* Card thumbs strip */
+#card-thumbs {
+  display: flex;
+  gap: 7px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ─── Face content styles ───────────────────────────────────────── */
+.face-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.face-def {
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+.face-def strong { color: var(--text); }
+
+.qty-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.qty-item {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qty-symbol {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+}
+
+.qty-desc {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.info-box {
+  border-left: 3px solid var(--central);
+  background: var(--surface);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
+
+.info-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+
+.trick-box {
+  background: #271d00;
+  border: 1px solid #ffa65744;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin-top: 8px;
+}
+
+.trick-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffa657;
+  margin-right: 6px;
+}
+
+/* Equations face */
+.eq-list { display: flex; flex-direction: column; gap: 10px; }
+
+.eq-card {
+  background: var(--surface);
+  border-radius: 9px;
+  padding: 11px 16px;
+  display: grid;
+  grid-template-columns: 38% 1fr;  /* label always 38%, formula always starts at 38% */
+  align-items: center;
+  gap: 12px;
+}
+
+.eq-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.eq-formula {
+  font-size: 1.05rem;
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.eq-formula sub { font-size: 0.7em; }
+.eq-formula sup { font-size: 0.7em; }
+
+/* Analogy table: each row shows one translație ↔ rotație pair */
+.analogy-table {
+  background: var(--surface);
+  border-radius: 9px;
+  overflow: hidden;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.analogy-head,
+.analogy-row {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  gap: 4px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.analogy-row:last-child { border-bottom: none; }
+
+.analogy-head {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  background: var(--card);
+}
+
+.analogy-head span:nth-child(2),
+.analogy-row span:nth-child(2) {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem; /* same size in header and rows so ↔ looks identical */
+}
+
+.analogy-row em { font-style: italic; color: var(--text); }
+
+
+/* Canvas in card */
+canvas.graph-canvas {
+  width: 100%;
+  height: 220px;
+  border-radius: 8px;
+  background: var(--surface);
+  display: block;
+}
+
+/* ─── Full-screen view ──────────────────────────────────────────── */
+#fs-view {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+#fs-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+#fs-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+#btn-fs-back {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: background 0.18s;
+}
+#btn-fs-back:hover { background: var(--card); }
+
+#fs-grid {
+  flex: 1;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fs-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+/* Graph row adapts to 1 or 2 columns (set via JS) */
+.fs-row-graphs .graph-canvas { height: 190px; }
+
+.fs-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  overflow: hidden;
+}
+
+.fs-section-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+/* Row-1 example canvases inherit base height (220px from canvas.graph-canvas).
+   Row-2 graph canvases are overridden by .fs-row-graphs below. */
+
+/* ─── Keyboard hints ────────────────────────────────────────────── */
+kbd {
+  display: inline-block;
+  font-family: var(--font);
+  font-size: 0.68em;
+  font-weight: 500;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--muted);
+  vertical-align: middle;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+/* Arrow hint at the end of the in-card thumbs strip */
+.thumb-nav-hint {
+  font-size: 0.7rem;
+  color: var(--muted);
+  opacity: 0.55;
+  align-self: center;
+  margin-left: auto;
+  padding-left: 8px;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+/* ─── Utilities ─────────────────────────────────────────────────── */
+.hidden { display: none !important; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Pulse ring on map nodes (hover) */
+@keyframes pulse-ring {
+  0%   { r: 65px; opacity: 0.6; }
+  100% { r: 82px; opacity: 0; }
+}
+.node-pulse { animation: pulse-ring 1.2s ease-out infinite; fill: none; stroke-width: 1.5; }
