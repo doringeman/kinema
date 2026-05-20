@@ -7,7 +7,10 @@ function initPanel() {
   document.getElementById('card-backdrop').addEventListener('click', hideCard);
   document.getElementById('btn-close-card').addEventListener('click', hideCard);
   document.getElementById('btn-fullscreen').addEventListener('click', () => {
-    if (_currentMotion) showFullscreen(_currentMotion);
+    if (_currentMotion) {
+      track('open_fullscreen', { motion: _currentMotion.id });
+      showFullscreen(_currentMotion);
+    }
   });
   document.getElementById('btn-fs-back').addEventListener('click', hideFullscreen);
 
@@ -22,11 +25,17 @@ function initPanel() {
 
     // Arrow navigation inside the card
     if (!cardHidden && _currentMotion && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      e.preventDefault(); // stop page scroll
+      e.preventDefault();
       const faces = _currentMotion.faces;
       const idx   = faces.findIndex(f => f.id === _currentFaceId);
-      if (e.key === 'ArrowRight' && idx < faces.length - 1) switchFace(_currentMotion, faces[idx + 1].id);
-      if (e.key === 'ArrowLeft'  && idx > 0)                switchFace(_currentMotion, faces[idx - 1].id);
+      if (e.key === 'ArrowRight' && idx < faces.length - 1) {
+        track('navigate_arrow', { direction: 'right', motion: _currentMotion.id });
+        switchFace(_currentMotion, faces[idx + 1].id);
+      }
+      if (e.key === 'ArrowLeft' && idx > 0) {
+        track('navigate_arrow', { direction: 'left', motion: _currentMotion.id });
+        switchFace(_currentMotion, faces[idx - 1].id);
+      }
     }
   });
 }
